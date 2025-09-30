@@ -1,0 +1,22 @@
+<a class="block h-full" [routerLink]="['/department', category().id]">
+  <div
+    class="w-full h-full group hover:shadow-2xl shadow-lg rounded-none flex flex-col justify-items-start items-center"
+  >
+    <figure class="p-2 lg:px-10 lg:pt-10">
+      <div class="text-accent p-0 m-0 lg:pt-4 lg:pb-3 lg:px-4 text-5xl">
+        <span
+          class="inline-block border-4 border-transparent outline-2 outline-primary group-hover:outline-3 group-hover:outline-blue-600 rounded-2xl"
+        >
+          <img class="w-32 h-32 rounded-xl" [src]="category().imgUrl" alt="" />
+        </span>
+      </div>
+    </figure>
+    <div class="card-body items-center text-center -mt-1.5">
+      <h2
+        class="card-title group-hover:text-blue-600 font-bold text-accent capitalize"
+      >
+        {{ category().departmentName }}
+      </h2>
+    </div>
+  </div>
+</a>

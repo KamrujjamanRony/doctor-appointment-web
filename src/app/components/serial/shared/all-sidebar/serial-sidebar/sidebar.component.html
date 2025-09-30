@@ -1,0 +1,147 @@
+<!-- Mobile Menu Button -->
+<div class="fixed top-3 left-3 z-20">
+  <button
+    (click)="toggleSidebar()"
+    class="p-2 rounded-md bg-blue-900 text-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-400"
+  >
+    <!-- Hamburger Icon -->
+    @if (!isOpen()) {
+    <svg
+      class="w-6 h-6"
+      fill="none"
+      stroke="currentColor"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        d="M4 6h16M4 12h16M4 18h16"
+      ></path>
+    </svg>
+    }
+
+    <!-- Close Icon -->
+    @if (isOpen()) {
+    <svg
+      class="w-6 h-6"
+      fill="none"
+      stroke="currentColor"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        d="M6 18L18 6M6 6l12 12"
+      ></path>
+    </svg>
+    }
+  </button>
+</div>
+
+<!-- Sidebar -->
+<div
+  class="fixed flex flex-col left-0 top-0 h-full bg-blue-900 text-gray-50 transition-all duration-300 z-10 sidebar"
+  [ngClass]="{
+    'w-64': isOpen(),
+    'w-14': !isOpen() && !isMobile,
+    hidden: !isOpen() && isMobile,
+    'md:block': true
+  }"
+>
+  <div
+    class="overflow-y-auto overflow-x-hidden flex flex-col justify-between flex-grow"
+  >
+    <ul class="flex flex-col py-4 space-y-1">
+      <li class="px-5 ml-10">
+        <div class="flex flex-row items-center h-8">
+          <div class="text-sm font-bold tracking-wide text-gray-200 uppercase">
+            Admin dashboard
+          </div>
+        </div>
+      </li>
+
+      @if (checkRoles("a0336f52-ac10-4705-8c26-633c6b64a8cd")) {
+      <li>
+        <a
+          routerLink="department-list"
+          (click)="toggleSidebar()"
+          class="relative flex flex-row items-center h-11 focus:outline-none hover:bg-blue-800 text-gray-50 border-l-4 border-transparent hover:border-blue-500 pr-6"
+        >
+          <span class="inline-flex justify-center items-center ml-4"> 📂 </span>
+          <span class="ml-2 text-sm tracking-wide truncate"
+            >All Department</span
+          >
+        </a>
+      </li>
+      } @if (checkRoles("9ab9cb26-8608-4ffe-a204-a746e70fd259")) {
+      <li>
+        <a
+          routerLink="doctors"
+          (click)="toggleSidebar()"
+          class="relative flex flex-row items-center h-11 focus:outline-none hover:bg-blue-800 text-gray-50 border-l-4 border-transparent hover:border-blue-500 pr-6"
+        >
+          <span class="inline-flex justify-center items-center ml-4"> 📂 </span>
+          <span class="ml-2 text-sm tracking-wide truncate">All Doctors</span>
+        </a>
+      </li>
+      }@if (checkRoles("ca28769c-f16d-4a8a-86ba-2bf15552403e")) {
+      <li>
+        <a
+          routerLink="all-user"
+          (click)="toggleSidebar()"
+          class="relative flex flex-row items-center h-11 focus:outline-none hover:bg-blue-800 text-gray-50 border-l-4 border-transparent hover:border-blue-500 pr-6"
+        >
+          <span class="inline-flex justify-center items-center ml-4"> 📂 </span>
+          <span class="ml-2 text-sm tracking-wide truncate">All Users</span>
+        </a>
+      </li>
+      }@if (checkRoles("704538fe-1952-495c-b695-394b849b46f7")) {
+      <li>
+        <a
+          routerLink="delete-all"
+          (click)="toggleSidebar()"
+          class="relative flex flex-row items-center h-11 focus:outline-none hover:bg-blue-800 text-gray-50 border-l-4 border-transparent hover:border-blue-500 pr-6"
+        >
+          <span class="inline-flex justify-center items-center ml-4"> 📂 </span>
+          <span class="ml-2 text-sm tracking-wide truncate"
+            >Delete Appointment</span
+          >
+        </a>
+      </li>
+      }@if (checkRoles("5d5c4163-18ef-469d-b95e-c8b8367b83a6")) {
+      <li>
+        <a
+          routerLink="/all-appointment"
+          (click)="toggleSidebar()"
+          class="relative flex flex-row items-center h-11 focus:outline-none hover:bg-blue-800 text-gray-50 border-l-4 border-transparent hover:border-blue-500 pr-6"
+        >
+          <span class="inline-flex justify-center items-center ml-4"> 📂 </span>
+          <span class="ml-2 text-sm tracking-wide truncate"
+            >All Appointment</span
+          >
+        </a>
+      </li>
+      }
+
+      <li>
+        <a
+          routerLink="/"
+          class="relative flex flex-row items-center h-11 focus:outline-none hover:bg-blue-800 text-gray-50 border-l-4 border-transparent hover:border-blue-500 pr-6"
+        >
+          <span class="inline-flex justify-center items-center ml-4"> 🏠 </span>
+          <span class="ml-2 text-sm tracking-wide truncate">Home</span>
+        </a>
+      </li>
+    </ul>
+
+    @if (isOpen()) {
+    <p class="mb-14 px-5 py-3 text-center text-xs text-white">
+      Made by SuperSoft
+    </p>
+    }
+  </div>
+</div>

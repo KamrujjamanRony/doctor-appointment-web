@@ -1,0 +1,210 @@
+USE [SuperSoft_DB]
+GO
+/****** Object:  StoredProcedure [dbo].[B]    Script Date: 19/08/2025 8:48:29 PM ******/
+ALTER PROCEDURE [dbo].[B]
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -- Fixed values
+    DECLARE @DatabaseName NVARCHAR(128) = 'SuperPathDb_Digital'
+    DECLARE @BackupFolder NVARCHAR(260) = 'D:\P\Backup'
+
+    -- 🗓️ Date suffix: YYYYMMDD only (no time = same file per day)
+    DECLARE @DateSuffix NVARCHAR(20)
+    SET @DateSuffix = CONVERT(CHAR(8), GETDATE(), 112)
+
+    -- 📄 Final filename
+    DECLARE @BackupFileName NVARCHAR(500)
+    SET @BackupFileName = @BackupFolder + '\' + @DatabaseName  + @DateSuffix + '.bak'
+
+    -- 🧾 Backup SQL command
+    DECLARE @sql NVARCHAR(MAX)
+    SET @sql = '
+        BACKUP DATABASE [' + @DatabaseName + ']
+        TO DISK = ''' + @BackupFileName + '''
+        WITH INIT, STATS = 10;
+    '
+
+    -- 📢 Optional message
+    PRINT 'Backup file path: ' + @BackupFileName
+
+    -- 🚀 Execute it
+    EXEC (@sql)
+END
+
+GO
+/****** Object:  StoredProcedure [dbo].[DEL_INDOOR]    Script Date: 19/08/2025 8:48:29 PM ******/
+ALTER PROC [dbo].[DEL_INDOOR]
+AS BEGIN
+Truncate table tb_IN_BILL_DETAIL
+Truncate table tb_IN_BILL_MASTER
+Truncate table tb_in_PATIENT_LEDGER
+Truncate table tb_in_ADMISSION
+Truncate table tb_in_ADVANCE_COLLECTION
+Truncate table tb_in_TEST_ADD_LIST
+Update tb_in_BED SET BookStatus=0
+END
+GO
+/****** Object:  StoredProcedure [dbo].[S_ReleaseNo]    Script Date: 19/08/2025 8:48:29 PM ******/
+ALTER PROC [dbo].[S_ReleaseNo]    AS
+BEGIN
+SELECT 'R'+RIGHT('00' + Convert(varchar,YEAR(GETDATE())), 2) + 
+RIGHT('00' + Convert(varchar,MONTH(Getdate())), 2) + 
+RIGHT('0000'+ Convert(varchar,ISNULL(Max(Convert(integer, RIGHT(BillNo, 4))),0)+ 1), 4) AS InvNo
+FROM tb_IN_BILL_MASTER  WHERE YEAR(BillDate)=YEAR(GetDate()) AND MONTH(BillDate)=MONTH(GetDate())  END
+
+GO
+/****** Object:  StoredProcedure [dbo].[SP_DEL_ALL_DATA]    Script Date: 19/08/2025 8:48:29 PM ******/
+ALTER PROC [dbo].[SP_DEL_ALL_DATA]
+AS
+BEGIN
+
+Truncate table tb_BILL_DETAIL
+Truncate table tb_BILL_LEDGER
+Truncate table tb_BILL_MASTER
+Truncate table tb_DUE_COLL
+Truncate table tb_LAB_STRICKER_INFO
+Truncate table tb_DOCTOR_LEDGER
+Truncate table DEL_RECORD_OF_BILL_DELETE
+Truncate table tb_FINANCIAL_COLLECTION
+END
+
+GO
+/****** Object:  StoredProcedure [dbo].[SP_GET_INVOICENO]    Script Date: 19/08/2025 8:48:29 PM ******/
+ALTER PROC [dbo].[SP_GET_INVOICENO] (@StockType Int)   AS
+IF @StockType=1
+BEGIN
+SELECT 'IN'+RIGHT('00' + Convert(varchar,YEAR(GETDATE())), 2) + 
+RIGHT('00' + Convert(varchar,MONTH(Getdate())), 2) + 
+RIGHT('0000'+ Convert(varchar,ISNULL(Max(Convert(integer, RIGHT(BillNo, 4))),0)+ 1), 4) AS InvNo
+FROM tb_BILL_MASTER  WHERE YEAR(BillDate)=YEAR(GetDate()) AND MONTH(BillDate)=MONTH(GetDate()) AND BillDate>='2022-02-28' END IF @StockType=2 BEGIN SELECT  'DC'+RIGHT('00' + Convert(varchar,YEAR(GETDATE())), 2) + RIGHT('00' + Convert(varchar,MONTH(Getdate())), 2) +  RIGHT('0000'+ Convert(varchar,ISNULL(Max(Convert(integer, RIGHT(TrNo, 4))),0)+ 1), 4) AS InvNo FROM tb_DUE_COLL  WHERE YEAR(TrDate)=YEAR(GetDate()) AND MONTH(TrDate)=MONTH(GetDate()) AND TrDate>='2022-02-28' 
+END
+IF @StockType=3
+BEGIN 
+SELECT  'P'+
+RIGHT('00' + Convert(varchar,YEAR(GETDATE())), 2) + 
+RIGHT('00' + Convert(varchar,MONTH(Getdate())), 2) +  
+RIGHT('0000'+ Convert(varchar,ISNULL(Max(Convert(integer, RIGHT(BillNo, 4))),0)+ 1), 4) AS InvNo 
+FROM tb_ph_PURCHASE_MASTER  
+WHERE YEAR(BillDate)=YEAR(GetDate()) AND MONTH(BillDate)=MONTH(GetDate()) 
+END
+IF @StockType=4
+BEGIN 
+SELECT  'S'+
+RIGHT('00' + Convert(varchar,YEAR(GETDATE())), 2) + 
+RIGHT('00' + Convert(varchar,MONTH(Getdate())), 2) +  
+RIGHT('0000'+ Convert(varchar,ISNULL(Max(Convert(integer, RIGHT(BillNo, 4))),0)+ 1), 4) AS InvNo 
+FROM tb_ph_SALES_MASTER  
+WHERE YEAR(BillDate)=YEAR(GetDate()) AND MONTH(BillDate)=MONTH(GetDate()) 
+END
+IF @StockType=5
+BEGIN 
+SELECT  'D'+
+RIGHT('00' + Convert(varchar,YEAR(GETDATE())), 2) + 
+RIGHT('00' + Convert(varchar,MONTH(Getdate())), 2) +  
+RIGHT('0000'+ Convert(varchar,ISNULL(Max(Convert(integer, RIGHT(TrNo, 4))),0)+ 1), 4) AS InvNo 
+FROM tb_ph_DUE_COLL
+WHERE YEAR(TrDate)=YEAR(GetDate()) AND MONTH(TrDate)=MONTH(GetDate()) 
+END
+IF @StockType=6
+BEGIN 
+SELECT  'D'+
+RIGHT('00' + Convert(varchar,YEAR(GETDATE())), 2) + 
+RIGHT('00' + Convert(varchar,MONTH(Getdate())), 2) +  
+RIGHT('0000'+ Convert(varchar,ISNULL(Max(Convert(integer, RIGHT(TrNo, 4))),0)+ 1), 4) AS InvNo 
+FROM tb_ph_PURCHASE_DUE_PAYMENT
+WHERE YEAR(TrDate)=YEAR(GetDate()) AND MONTH(TrDate)=MONTH(GetDate()) 
+END
+IF @StockType=7
+BEGIN 
+SELECT  'PR'+
+RIGHT('00' + Convert(varchar,YEAR(GETDATE())), 2) + 
+RIGHT('00' + Convert(varchar,MONTH(Getdate())), 2) +  
+RIGHT('0000'+ Convert(varchar,ISNULL(Max(Convert(integer, RIGHT(BillNo, 4))),0)+ 1), 4) AS InvNo 
+FROM tb_ph_PURCHASE_RETURN_MASTER
+WHERE YEAR(BillDate)=YEAR(GetDate()) AND MONTH(BillDate)=MONTH(GetDate()) 
+END
+
+IF @StockType=8
+BEGIN 
+SELECT  'SR'+
+RIGHT('00' + Convert(varchar,YEAR(GETDATE())), 2) + 
+RIGHT('00' + Convert(varchar,MONTH(Getdate())), 2) +  
+RIGHT('0000'+ Convert(varchar,ISNULL(Max(Convert(integer, RIGHT(BillNo, 4))),0)+ 1), 4) AS InvNo 
+FROM tb_ph_SALES_RETURN_MASTER
+WHERE YEAR(BillDate)=YEAR(GetDate()) AND MONTH(BillDate)=MONTH(GetDate()) 
+END
+
+IF @StockType=9
+BEGIN 
+SELECT  'RP'+
+RIGHT('00' + Convert(varchar,YEAR(GETDATE())), 2) + 
+RIGHT('00' + Convert(varchar,MONTH(Getdate())), 2) +  
+RIGHT('0000'+ Convert(varchar,ISNULL(Max(Convert(integer, RIGHT(BillNo, 4))),0)+ 1), 4) AS InvNo 
+FROM tb_reagent_PURCHASE_MASTER
+WHERE YEAR(BillDate)=YEAR(GetDate()) AND MONTH(BillDate)=MONTH(GetDate()) 
+END
+
+GO
+/****** Object:  StoredProcedure [dbo].[SP_GET_INVOICENO_DEPT]    Script Date: 19/08/2025 8:48:29 PM ******/
+ALTER PROC [dbo].[SP_GET_INVOICENO_DEPT] (@deptId Int)   AS
+IF @deptId=2
+BEGIN
+SELECT 'EM'+RIGHT('00' + Convert(varchar,YEAR(GETDATE())), 2) + 
+RIGHT('00' + Convert(varchar,MONTH(Getdate())), 2) + 
+RIGHT('0000'+ Convert(varchar,ISNULL(Max(Convert(integer, RIGHT(BillNo, 4))),0)+ 1), 4) AS InvNo
+FROM tb_BILL_MASTER  WHERE DeptId=@deptId AND YEAR(BillDate)=YEAR(GetDate()) AND MONTH(BillDate)=MONTH(GetDate()) 
+END
+IF @deptId=2 BEGIN 
+SELECT  'ED'+RIGHT('00' + Convert(varchar,YEAR(GETDATE())), 2) + RIGHT('00' + Convert(varchar,MONTH(Getdate())), 2) +  RIGHT('0000'+ Convert(varchar,ISNULL(Max(Convert(integer, RIGHT(TrNo, 4))),0)+ 1), 4) AS InvNo 
+FROM tb_DUE_COLL  
+WHERE YEAR(TrDate)=YEAR(GetDate()) AND MONTH(TrDate)=MONTH(GetDate()) AND DeptId=@deptId
+END
+GO
+/****** Object:  StoredProcedure [dbo].[Sp_Get_InvoicePrint]    Script Date: 19/08/2025 8:48:29 PM ******/
+ALTER PROC [dbo].[Sp_Get_InvoicePrint] (@invNo int,@groupName varchar(500),@deptId int)   AS 
+IF	LEN(@groupName)=0 
+BEGIN
+SELECT a.Id AS MasterId,a.BillNo,a.BillDate,a.BillTime, a.PatientName,a.MobileNo,a.Address,a.Age,a.Sex,c.Name AS RefDr,d.Name As ConsDr,a.TotalAmt,a.LessAmt,a.CollAmt,a.LessFrom ,a.LessType,a.LessPc, a.PostedBy,b.Charge,e.Name AS TestName,a.Remarks,(SELECT ISNULL(SUM(TotalAmt),0) FROM tb_DUE_COLL WHERE MasterId=a.Id) AS DueColl,(SELECT ISNULL(SUM(LessAmt),0) FROM tb_DUE_COLL WHERE MasterId=a.Id) AS DueLess,(SELECT TOP 1 LessFrom FROM tb_DUE_COLL WHERE MasterId=a.Id)  AS DueLessFrom,(SELECT TOP 1 LessPc FROM tb_DUE_COLL WHERE MasterId=a.Id) AS DueLessPc,(SELECT TOP 1 LessType FROM tb_DUE_COLL WHERE MasterId=a.Id) AS DueLessType,a.RefDrId,a.UnderDrId,b.TestId,b.HnrAmt,b.TotHnrAmt,b.DrLess,CASE WHEN (SELECT Name FROM tb_SubProject WHERE Id=e.SubProjectId)='Usg' THEN 'USG' WHEN (SELECT Name FROM tb_SubProject WHERE Id=e.SubProjectId)='X-Ray' THEN 'X-RAY' ELSE 'PATHOLOGY' END  AS SubProjectName,a.DeliveryDate,a.DeliveryNumber,a.DeliveryTimeAmPm,b.BillTimeLess,b.GridRemarks,a.AdmId,a.PcName,CONVERT(nvarchar(250),f.RegNo) AS RegNo,c.Code as RefCode,d.Code as UnderDrCode
+FROM tb_BILL_MASTER a LEFT JOIN tb_BILL_DETAIL b ON a.Id=b.MasterId
+LEFT JOIN tb_Doctor c ON a.RefDrId=c.Id
+LEFT JOIN tb_Doctor d ON a.UnderDrId=d.Id
+LEFT JOIN tb_TestChart e ON b.TestId=e.Id 
+LEFT JOIN tb_PATIENT f ON a.RegId=f.Id 
+
+WHERE a.Id=@invNo AND a.DeptId=@deptId
+END
+IF	LEN(@groupName)>0
+BEGIN
+SELECT a.Id AS MasterId,a.BillNo,a.BillDate,a.BillTime, a.PatientName,a.MobileNo,a.Address,a.Age,a.Sex,c.Name AS RefDr,d.Name As ConsDr,a.TotalAmt,a.LessAmt,a.CollAmt,a.LessFrom ,a.LessType,a.LessPc, a.PostedBy,b.Charge,e.Name AS TestName,a.Remarks,(SELECT ISNULL(SUM(TotalAmt),0) FROM tb_DUE_COLL WHERE MasterId=a.Id) AS DueColl,(SELECT ISNULL(SUM(LessAmt),0) FROM tb_DUE_COLL WHERE MasterId=a.Id) AS DueLess,(SELECT TOP 1 LessFrom FROM tb_DUE_COLL WHERE MasterId=a.Id)  AS DueLessFrom,(SELECT TOP 1 LessPc FROM tb_DUE_COLL WHERE MasterId=a.Id) AS DueLessPc,(SELECT TOP 1 LessType FROM tb_DUE_COLL WHERE MasterId=a.Id) AS DueLessType,a.RefDrId,a.UnderDrId,b.TestId,b.HnrAmt,b.TotHnrAmt,b.DrLess,CASE WHEN (SELECT Name FROM tb_SubProject WHERE Id=e.SubProjectId)='Usg' THEN 'USG' WHEN (SELECT Name FROM tb_SubProject WHERE Id=e.SubProjectId)='X-Ray' THEN 'X-RAY' ELSE 'PATHOLOGY' END  AS SubProjectName,a.DeliveryDate,a.DeliveryNumber,a.DeliveryTimeAmPm,b.BillTimeLess,b.GridRemarks,a.AdmId,a.PcName,CONVERT(nvarchar(250),g.RegNo) AS RegNo,c.Code as RefCode,d.Code as UnderDrCode
+FROM tb_BILL_MASTER a LEFT JOIN tb_BILL_DETAIL b ON a.Id=b.MasterId
+LEFT JOIN tb_Doctor c ON a.RefDrId=c.Id
+LEFT JOIN tb_Doctor d ON a.UnderDrId=d.Id
+LEFT JOIN tb_TestChart e ON b.TestId=e.Id 
+LEFT JOIN tb_DUE_COLL f ON a.Id=f.MasterId 
+LEFT JOIN tb_PATIENT g ON a.RegId=g.Id 
+
+WHERE a.Id=@invNo AND a.DeptId=@deptId AND CASE WHEN (SELECT Name FROM tb_SubProject WHERE Id=e.SubProjectId)='Usg' THEN 'USG' WHEN (SELECT Name FROM tb_SubProject WHERE Id=e.SubProjectId)='X-Ray' THEN 'X-RAY' ELSE 'PATHOLOGY' END = @groupName
+END
+GO
+/****** Object:  StoredProcedure [dbo].[Sp_Get_Test_Item]    Script Date: 19/08/2025 8:48:29 PM ******/
+ALTER PROC [dbo].[Sp_Get_Test_Item] (@dateFrom varchar(20),@dateTo varchar(20))   AS 
+BEGIN
+SELECT TestName,TestId,SUM(NoOfTest) AS NoOfTest,SUM(Charge) AS Charge,GroupName
+FROM V_Counted_List_Of_Tested_Item 
+WHERE BillDate BETWEEN @dateFrom AND @dateTo GROUP BY TestName,TestId,GroupName
+END
+GO
+/****** Object:  StoredProcedure [dbo].[Sp_Sales_ledger]    Script Date: 19/08/2025 8:48:29 PM ******/
+ALTER PROC [dbo].[Sp_Sales_ledger] (@dateFrom datetime,@dateTo dateTime,@deptId int) AS
+BEGIN
+SELECT 0 AS Id,'-' AS TrNo,@dateFrom AS TrDate,'-' AS BillNo,@dateFrom AS BillDate,0 AS MasterId ,'' AS PatientName,'' AS Address,'' AS MobileNo,0 AS SalesAmt,0 AS LessAmt,0 AS CollAmt,0 AS ReturnAmount,Isnull(SUM(a.SalesAmt-a.LessAmt-a.CollAmt-a.RtnAmt),0) AS BalAmt, 'O/B' AS Status,0 AS DueAmt 
+FROM tb_BILL_LEDGER a WHERE a.TrDate < @dateFrom AND a.DeptId=@deptId
+UNION ALL
+SELECT a.Id,a.TrNo,a.TrDate,b.BillNo,b.BillDate,a.MasterId ,b.PatientName ,b.Address,b.MobileNo,a.SalesAmt AS SalesAmt,a.LessAmt AS LessAmt,a.CollAmt AS CollAmt,a.RtnAmt,0 AS BalAmt,case when a.SalesAmt>0 Then 'Sales' ELSE 'DueColl' END AS Status ,c.DueAmt
+FROM tb_BILL_LEDGER a LEFT JOIN tb_BILL_MASTER b ON a.MasterId=b.Id LEFT JOIN V_Bill_Register c ON a.MasterId=c.MasterId
+WHERE   a.TrDate BETWEEN @dateFrom AND @dateTo AND a.DeptId=@deptId
+END
+
+GO
